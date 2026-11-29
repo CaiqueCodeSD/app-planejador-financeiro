@@ -1,10 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
 }
 
+val localProperties = Properties().apply {
+    val arquivo = rootProject.file("local.properties")
+
+    if (arquivo.exists()) {
+        arquivo.inputStream().use { load(it) }
+    }
+}
+
+val googleApiKey = localProperties.getProperty("GOOGLE_API_KEY", "")
+
 android {
     namespace = "com.example.planejadorfinanceiro"
+
     compileSdk {
         version = release(37)
     }
@@ -17,6 +30,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders["GOOGLE_API_KEY"] = googleApiKey
     }
 
     buildTypes {
@@ -26,6 +41,7 @@ android {
             }
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

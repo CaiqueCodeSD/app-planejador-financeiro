@@ -4,7 +4,7 @@ import com.example.planejadorfinanceiro.data.remote.GoogleSheetsHttpClient
 import com.example.planejadorfinanceiro.data.remote.GoogleSheetsSincronizacaoDataSource
 import com.example.planejadorfinanceiro.data.repository.ContaRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.ExclusaoPendenteRepositoryImpl
-import com.example.planejadorfinanceiro.data.repository.GoogleAuthorizationRepositoryImpl
+import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.GoogleSheetsConfigRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.GoogleSheetsRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.ModoAcessoRepositoryImpl

@@ -15,17 +15,17 @@ import com.example.planejadorfinanceiro.MainActivity
 import com.example.planejadorfinanceiro.R
 import com.example.planejadorfinanceiro.domain.model.ModoAcesso
 import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepository
+import com.example.planejadorfinanceiro.domain.repository.PinRepository
 import com.example.planejadorfinanceiro.domain.repository.ResultadoAutorizacao
+import com.example.planejadorfinanceiro.domain.usecase.ConectarGoogleUseCase
+import com.example.planejadorfinanceiro.presentation.seguranca.CadastroPinActivity
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import com.example.planejadorfinanceiro.domain.usecase.ConectarGoogleUseCase
-import com.example.planejadorfinanceiro.domain.repository.PinRepository
-import com.example.planejadorfinanceiro.presentation.seguranca.CadastroPinActivity
-import kotlinx.coroutines.flow.first
 
 class AcessoActivity : AppCompatActivity() {
 
@@ -176,7 +176,6 @@ class AcessoActivity : AppCompatActivity() {
                 conectarGoogleUseCase(accessToken)
 
                 println("TESTE -> INICIANDO SEGUNDA CONEXÃO")
-
                 println("TESTE -> SEGUNDA CONEXÃO FINALIZADA")
 
                 exibirMensagem(
@@ -267,5 +266,4 @@ class AcessoActivity : AppCompatActivity() {
             }
         }
     }
-
 }

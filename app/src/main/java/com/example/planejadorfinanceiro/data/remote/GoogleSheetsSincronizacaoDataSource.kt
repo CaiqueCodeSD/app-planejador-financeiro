@@ -27,6 +27,7 @@ class GoogleSheetsSincronizacaoDataSource(
             ResultadoAutorizacao.RequerInteracao -> {
                 throw AutorizacaoGoogleNecessariaException()
             }
+
         }
 
         val spreadsheetId = configRepository.observarSpreadsheetId().first()

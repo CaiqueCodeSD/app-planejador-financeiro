@@ -1,8 +1,6 @@
-package com.example.planejadorfinanceiro.data.repository
+package com.example.planejadorfinanceiro.domain.repository
 
 import android.content.Context
-import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepository
-import com.example.planejadorfinanceiro.domain.repository.ResultadoAutorizacao
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.auth.api.identity.RevokeAccessRequest
@@ -46,6 +44,7 @@ class GoogleAuthorizationRepositoryImpl(
 
         return ResultadoAutorizacao.TokenDisponivel(token)
     }
+
 
     override suspend fun revogarAcesso() {
         val requisicao = RevokeAccessRequest.builder()
