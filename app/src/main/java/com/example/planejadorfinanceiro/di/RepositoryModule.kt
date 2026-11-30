@@ -30,6 +30,8 @@ import com.example.planejadorfinanceiro.data.security.GerenciadorBloqueioPin
 import com.example.planejadorfinanceiro.data.security.PinMaterialProtector
 import com.example.planejadorfinanceiro.data.security.PinClock
 import com.example.planejadorfinanceiro.data.security.AndroidPinClock
+import com.example.planejadorfinanceiro.data.repository.ImportacaoPlanilhaRepositoryImpl
+import com.example.planejadorfinanceiro.domain.repository.ImportacaoPlanilhaRepository
 
 val repositoryModule = module {
 
@@ -111,6 +113,12 @@ val repositoryModule = module {
 
     single<PinClock> {
         AndroidPinClock(androidContext())
+    }
+
+    single<ImportacaoPlanilhaRepository> {
+        ImportacaoPlanilhaRepositoryImpl(
+            database = get()
+        )
     }
 
 }

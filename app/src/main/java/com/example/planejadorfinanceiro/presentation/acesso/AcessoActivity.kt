@@ -14,7 +14,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.planejadorfinanceiro.MainActivity
 import com.example.planejadorfinanceiro.R
 import com.example.planejadorfinanceiro.domain.model.ModoAcesso
+import com.example.planejadorfinanceiro.domain.model.ResultadoSelecaoPlanilha
 import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepository
+import com.example.planejadorfinanceiro.domain.repository.GoogleSheetsRepository
 import com.example.planejadorfinanceiro.domain.repository.PinRepository
 import com.example.planejadorfinanceiro.domain.repository.ResultadoAutorizacao
 import com.example.planejadorfinanceiro.domain.usecase.ConectarGoogleUseCase
@@ -26,8 +28,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import com.example.planejadorfinanceiro.domain.model.ResultadoValidacaoPlanilha
 
 class AcessoActivity : AppCompatActivity() {
+
+    private val googleSheetsRepository: GoogleSheetsRepository by inject()
 
     private val pinRepository: PinRepository by inject()
 
@@ -62,6 +67,88 @@ class AcessoActivity : AppCompatActivity() {
                 }
             } else {
                 exibirMensagem("Autorização Google cancelada.")
+            }
+        }
+
+    private val pickerAuthorizationLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartIntentSenderForResult()
+        ) { resultado ->
+
+            if (resultado.resultCode == RESULT_OK) {
+                try {
+                    val autorizacao = Identity
+                        .getAuthorizationClient(this)
+                        .getAuthorizationResultFromIntent(resultado.data)
+
+                    val parametros = autorizacao.tokenResponseParams
+
+                    val idsSelecionados = parametros
+                        ?.getString("picked_file_ids")
+
+                    val spreadsheetId = idsSelecionados
+                        ?.split(",")
+                        ?.firstOrNull()
+                        ?.trim()
+                        .orEmpty()
+
+                    val accessToken = autorizacao.accessToken
+
+                    if (spreadsheetId.isBlank()) {
+                        exibirMensagem(
+                            "Nenhuma planilha foi selecionada."
+                        )
+                        return@registerForActivityResult
+                    }
+
+                    if (accessToken.isNullOrBlank()) {
+                        exibirMensagem(
+                            "O Google não forneceu um token de acesso."
+                        )
+                        return@registerForActivityResult
+                    }
+
+                    lifecycleScope.launch {
+                        try {
+                            val titulo = googleSheetsRepository.obterTituloPlanilha(
+                                accessToken = accessToken,
+                                spreadsheetId = spreadsheetId
+                            )
+
+                            println("PLANILHA SELECIONADA: $titulo")
+                            println("ID DA PLANILHA: $spreadsheetId")
+
+                            when (
+                                val validacao = googleSheetsRepository.validarEstruturaPlanilha(
+                                    accessToken = accessToken,
+                                    spreadsheetId = spreadsheetId
+                                )
+                            ) {
+                                ResultadoValidacaoPlanilha.Valida -> {
+                                    println("VALIDAÇÃO: PLANILHA COMPATÍVEL")
+                                    exibirMensagem("A estrutura da planilha é compatível!")
+                                }
+
+                                is ResultadoValidacaoPlanilha.Invalida -> {
+                                    println("VALIDAÇÃO: ${validacao.motivo}")
+                                    exibirMensagem(validacao.motivo)
+                                }
+                            }
+                        } catch (erro: Exception) {
+                            erro.printStackTrace()
+                            exibirMensagem("Não foi possível validar a planilha selecionada.")
+                        }
+                    }
+
+                } catch (erro: Exception) {
+                    erro.printStackTrace()
+
+                    exibirMensagem(
+                        "Falha ao processar a seleção do Google Picker."
+                    )
+                }
+            } else {
+                exibirMensagem("Seleção de planilhas cancelada.")
             }
         }
 
@@ -100,6 +187,11 @@ class AcessoActivity : AppCompatActivity() {
             .setOnClickListener {
                 iniciarAutorizacaoGoogle()
             }
+
+        findViewById<Button>(R.id.btnTestarPicker)
+            .setOnClickListener {
+                iniciarSelecaoPlanilha()
+            }
     }
 
     private fun iniciarAutorizacaoGoogle() {
@@ -120,6 +212,39 @@ class AcessoActivity : AppCompatActivity() {
             } catch (erro: Exception) {
                 exibirMensagem(
                     "Não foi possível obter autorização Google."
+                )
+            }
+        }
+    }
+
+    private fun iniciarSelecaoPlanilha() {
+        lifecycleScope.launch {
+            try {
+                when (
+                    val resultado =
+                        googleAuthorizationRepository.solicitarSelecaoPlanilha()
+                ) {
+                    is ResultadoSelecaoPlanilha.RequerInteracao -> {
+                        pickerAuthorizationLauncher.launch(
+                            IntentSenderRequest.Builder(
+                                resultado.pendingIntent.intentSender
+                            ).build()
+                        )
+                    }
+
+                    is ResultadoSelecaoPlanilha.SelecaoConcluida -> {
+                        println(
+                            "Picker IDs: ${resultado.spreadsheetIds}"
+                        )
+                    }
+
+                    ResultadoSelecaoPlanilha.Cancelada -> {
+                        exibirMensagem("Seleção cancelada.")
+                    }
+                }
+            } catch (erro: Exception) {
+                exibirMensagem(
+                    "Não foi possível iniciar o Google Picker."
                 )
             }
         }
