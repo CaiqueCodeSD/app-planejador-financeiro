@@ -29,8 +29,16 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import com.example.planejadorfinanceiro.domain.model.ResultadoValidacaoPlanilha
+import com.example.planejadorfinanceiro.domain.repository.ImportacaoPlanilhaRepository
+import com.example.planejadorfinanceiro.domain.repository.GoogleSheetsConfigRepository
+import com.example.planejadorfinanceiro.data.mapper.ImportacaoPlanilhaMapper
+import android.util.Log
 
 class AcessoActivity : AppCompatActivity() {
+
+    private val importacaoPlanilhaRepository: ImportacaoPlanilhaRepository by inject()
+
+    private val googleSheetsConfigRepository: GoogleSheetsConfigRepository by inject()
 
     private val googleSheetsRepository: GoogleSheetsRepository by inject()
 
@@ -51,6 +59,8 @@ class AcessoActivity : AppCompatActivity() {
         registerForActivityResult(
             ActivityResultContracts.StartIntentSenderForResult()
         ) { resultado ->
+
+            println("DEBUG -> CALLBACK AUTORIZACAO CONVENCIONAL EXECUTADO")
 
             if (resultado.resultCode == RESULT_OK) {
                 try {
@@ -74,6 +84,8 @@ class AcessoActivity : AppCompatActivity() {
         registerForActivityResult(
             ActivityResultContracts.StartIntentSenderForResult()
         ) { resultado ->
+
+            println("DEBUG -> CALLBACK PICKER EXECUTADO")
 
             if (resultado.resultCode == RESULT_OK) {
                 try {
@@ -126,7 +138,54 @@ class AcessoActivity : AppCompatActivity() {
                             ) {
                                 ResultadoValidacaoPlanilha.Valida -> {
                                     println("VALIDAÇÃO: PLANILHA COMPATÍVEL")
-                                    exibirMensagem("A estrutura da planilha é compatível!")
+
+                                    val linhasContas = googleSheetsRepository.obterLinhasContas(
+                                        accessToken = accessToken,
+                                        spreadsheetId = spreadsheetId
+                                    )
+
+                                    val linhasMovimentacoes =
+                                        googleSheetsRepository.obterLinhasMovimentacoes(
+                                            accessToken = accessToken,
+                                            spreadsheetId = spreadsheetId
+                                        )
+
+                                    val contas = ImportacaoPlanilhaMapper.mapearContas(
+                                        linhasContas
+                                    )
+
+                                    val movimentacoes =
+                                        ImportacaoPlanilhaMapper.mapearMovimentacoes(
+                                            linhasMovimentacoes
+                                        )
+
+                                    val resultado = importacaoPlanilhaRepository.importar(
+                                        contas = contas,
+                                        movimentacoes = movimentacoes
+                                    )
+
+                                    googleSheetsConfigRepository.salvarSpreadsheetId(
+                                        spreadsheetId
+                                    )
+                                    viewModel.salvarModoAcesso(ModoAcesso.CONECTADO_GOOGLE)
+
+                                    println(
+                                        "CONTAS IMPORTADAS: ${resultado.contasImportadas}"
+                                    )
+
+                                    println(
+                                        "MOVIMENTAÇÕES IMPORTADAS: ${resultado.movimentacoesImportadas}"
+                                    )
+
+                                    println(
+                                        "REGISTROS IGNORADOS: ${resultado.registrosIgnorados}"
+                                    )
+
+                                    exibirMensagem(
+                                        "Importação concluída! " +
+                                                "${resultado.contasImportadas} contas e " +
+                                                "${resultado.movimentacoesImportadas} movimentações importadas."
+                                    )
                                 }
 
                                 is ResultadoValidacaoPlanilha.Invalida -> {
@@ -185,6 +244,7 @@ class AcessoActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnConectarGoogle)
             .setOnClickListener {
+                Log.e("DEBUG_ACESSO", "BOTÃO CONECTAR GOOGLE CLICADO")
                 iniciarAutorizacaoGoogle()
             }
 
@@ -195,6 +255,7 @@ class AcessoActivity : AppCompatActivity() {
     }
 
     private fun iniciarAutorizacaoGoogle() {
+        Log.e("DEBUG_ACESSO", "INICIANDO AUTORIZAÇÃO CONVENCIONAL")
         lifecycleScope.launch {
             try {
                 when (
@@ -291,6 +352,17 @@ class AcessoActivity : AppCompatActivity() {
     }
 
     private fun processarTokenGoogle(accessToken: String?) {
+
+        Log.e(
+            "ORIGEM_TOKEN",
+            "processarTokenGoogle foi chamado",
+            Throwable("Stack trace da chamada")
+        )
+
+        Throwable("DEBUG -> ORIGEM DA CHAMADA").printStackTrace()
+
+        println("DEBUG -> PROCESSAR TOKEN GOOGLE EXECUTADO")
+
         if (accessToken.isNullOrBlank()) {
             exibirMensagem("O Google não forneceu um token de acesso.")
             return

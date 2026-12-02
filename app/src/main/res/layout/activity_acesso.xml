@@ -99,44 +99,43 @@
                     android:textStyle="bold"
                     app:backgroundTint="#3C55CB" />
 
-            </LinearLayout>
-
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/pf_bg_glass_card"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Importar planilha existente"
-                    android:textColor="@color/pf_text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Selecione uma planilha existente do Google Sheets para importar seus dados."
-                    android:textColor="@color/pf_text_secondary"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="3dp" />
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/pf_bg_glass_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
 
-                <Button
-                    android:id="@+id/btnTestarPicker"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="20dp"
-                    android:text="Testar seleção de planilha"
-                    android:textAllCaps="false"
-                    android:textColor="@color/pf_background"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/pf_lime" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Importar planilha existente"
+                        android:textColor="@color/pf_text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingExtra="3dp"
+                        android:text="Selecione uma planilha existente do Google Sheets para importar seus dados."
+                        android:textColor="@color/pf_text_secondary"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btnTestarPicker"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="20dp"
+                        android:text="Selecionar planilha"
+                        android:textAllCaps="false"
+                        android:textColor="@color/pf_background"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/pf_lime" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
