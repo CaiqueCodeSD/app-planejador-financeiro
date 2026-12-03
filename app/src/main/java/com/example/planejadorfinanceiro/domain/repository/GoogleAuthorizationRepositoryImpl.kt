@@ -1,8 +1,6 @@
-package com.example.planejadorfinanceiro.data.repository
+package com.example.planejadorfinanceiro.domain.repository
 
 import android.content.Context
-import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepository
-import com.example.planejadorfinanceiro.domain.repository.ResultadoAutorizacao
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.auth.api.identity.RevokeAccessRequest
@@ -11,6 +9,7 @@ import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import com.example.planejadorfinanceiro.domain.model.ResultadoSelecaoPlanilha
 
 class GoogleAuthorizationRepositoryImpl(
     context: Context
@@ -45,6 +44,47 @@ class GoogleAuthorizationRepositoryImpl(
         }
 
         return ResultadoAutorizacao.TokenDisponivel(token)
+    }
+
+    override suspend fun solicitarSelecaoPlanilha(): ResultadoSelecaoPlanilha {
+
+        val requisicao = AuthorizationRequest.builder()
+            .setRequestedScopes(escopos)
+            .setOptOutIncludingGrantedScopes(true)
+            .setPrompt(AuthorizationRequest.Prompt.CONSENT)
+            .addResourceParameter(
+                AuthorizationRequest.ResourceParameter.PICKER_OAUTH_TRIGGER,
+                "true"
+            )
+            .build()
+
+        val resultado = authorizationClient
+            .authorize(requisicao)
+            .aguardar()
+
+        if (resultado.hasResolution()) {
+            val pendingIntent = resultado.pendingIntent
+                ?: throw IllegalStateException(
+                    "O Google não forneceu o PendingIntent para o Picker."
+                )
+
+            return ResultadoSelecaoPlanilha.RequerInteracao(
+                pendingIntent = pendingIntent
+            )
+        }
+
+        val token = resultado.accessToken
+
+        if (token.isNullOrBlank()) {
+            throw IllegalStateException(
+                "O Google não forneceu um token de acesso para o Picker."
+            )
+        }
+
+        return ResultadoSelecaoPlanilha.SelecaoConcluida(
+            accessToken = token,
+            spreadsheetIds = emptyList()
+        )
     }
 
     override suspend fun revogarAcesso() {

@@ -131,32 +131,38 @@ class CadastroPinActivity : AppCompatActivity() {
                 viewModel.estado.collect { estado ->
                     when (estado) {
                         EstadoCadastroPin.Inicial -> {
+                            ocultarCarregamentoPin()
                             btnAtivarProtecao.isEnabled = true
+                            btnContinuarSemPin.isEnabled = true
+                        }
+
+                        EstadoCadastroPin.Carregando -> {
+                            mostrarCarregamentoPin()
+                            btnAtivarProtecao.isEnabled = false
+                            btnContinuarSemPin.isEnabled = false
                         }
 
                         EstadoCadastroPin.Cadastrado -> {
+                            ocultarCarregamentoPin()
                             gerenciadorBloqueioPin.desbloquear()
                             setResult(RESULT_OK)
                             finish()
                         }
 
                         EstadoCadastroPin.PinInvalido -> {
-                            exibirErro(
-                                "Informe um PIN válido de quatro dígitos."
-                            )
+                            ocultarCarregamentoPin()
+                            exibirErro("Informe um PIN válido de quatro dígitos.")
                         }
 
                         EstadoCadastroPin.PinsDiferentes -> {
+                            ocultarCarregamentoPin()
                             etConfirmacaoPin.text.clear()
-                            exibirErro(
-                                "Os PINs informados não coincidem."
-                            )
+                            exibirErro("Os PINs informados não coincidem.")
                         }
 
                         EstadoCadastroPin.Erro -> {
-                            exibirErro(
-                                "Não foi possível cadastrar o PIN. Tente novamente."
-                            )
+                            ocultarCarregamentoPin()
+                            exibirErro("Não foi possível cadastrar o PIN. Tente novamente.")
                         }
                     }
                 }
@@ -169,4 +175,13 @@ class CadastroPinActivity : AppCompatActivity() {
         tvErroCadastroPin.visibility = View.VISIBLE
         btnAtivarProtecao.isEnabled = true
     }
+
+    private fun mostrarCarregamentoPin() {
+        findViewById<View>(R.id.layoutCarregamentoPin).visibility = View.VISIBLE
+    }
+
+    private fun ocultarCarregamentoPin() {
+        findViewById<View>(R.id.layoutCarregamentoPin).visibility = View.GONE
+    }
+
 }

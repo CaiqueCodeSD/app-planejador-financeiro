@@ -2,6 +2,7 @@ package com.example.planejadorfinanceiro.presentation.acesso
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.Toast
@@ -13,21 +14,34 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.planejadorfinanceiro.MainActivity
 import com.example.planejadorfinanceiro.R
+import com.example.planejadorfinanceiro.data.mapper.ImportacaoPlanilhaMapper
 import com.example.planejadorfinanceiro.domain.model.ModoAcesso
+import com.example.planejadorfinanceiro.domain.model.ResultadoSelecaoPlanilha
+import com.example.planejadorfinanceiro.domain.model.ResultadoValidacaoPlanilha
 import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepository
+import com.example.planejadorfinanceiro.domain.repository.GoogleSheetsConfigRepository
+import com.example.planejadorfinanceiro.domain.repository.GoogleSheetsRepository
+import com.example.planejadorfinanceiro.domain.repository.ImportacaoPlanilhaRepository
+import com.example.planejadorfinanceiro.domain.repository.PinRepository
 import com.example.planejadorfinanceiro.domain.repository.ResultadoAutorizacao
+import com.example.planejadorfinanceiro.domain.usecase.ConectarGoogleUseCase
+import com.example.planejadorfinanceiro.presentation.seguranca.CadastroPinActivity
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import com.example.planejadorfinanceiro.domain.usecase.ConectarGoogleUseCase
-import com.example.planejadorfinanceiro.domain.repository.PinRepository
-import com.example.planejadorfinanceiro.presentation.seguranca.CadastroPinActivity
-import kotlinx.coroutines.flow.first
+import android.widget.TextView
 
 class AcessoActivity : AppCompatActivity() {
+
+    private val importacaoPlanilhaRepository: ImportacaoPlanilhaRepository by inject()
+
+    private val googleSheetsConfigRepository: GoogleSheetsConfigRepository by inject()
+
+    private val googleSheetsRepository: GoogleSheetsRepository by inject()
 
     private val pinRepository: PinRepository by inject()
 
@@ -47,6 +61,8 @@ class AcessoActivity : AppCompatActivity() {
             ActivityResultContracts.StartIntentSenderForResult()
         ) { resultado ->
 
+            println("DEBUG -> CALLBACK AUTORIZACAO CONVENCIONAL EXECUTADO")
+
             if (resultado.resultCode == RESULT_OK) {
                 try {
                     val autorizacao = Identity
@@ -62,6 +78,179 @@ class AcessoActivity : AppCompatActivity() {
                 }
             } else {
                 exibirMensagem("Autorização Google cancelada.")
+            }
+        }
+
+    private val pickerAuthorizationLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartIntentSenderForResult()
+        ) { resultado ->
+
+            println("DEBUG -> CALLBACK PICKER EXECUTADO")
+
+            if (resultado.resultCode == RESULT_OK) {
+                try {
+                    val autorizacao = Identity
+                        .getAuthorizationClient(this)
+                        .getAuthorizationResultFromIntent(resultado.data)
+
+                    val parametros = autorizacao.tokenResponseParams
+
+                    val idsSelecionados = parametros
+                        ?.getString("picked_file_ids")
+
+                    val spreadsheetId = idsSelecionados
+                        ?.split(",")
+                        ?.firstOrNull()
+                        ?.trim()
+                        .orEmpty()
+
+                    val accessToken = autorizacao.accessToken
+
+                    if (spreadsheetId.isBlank()) {
+                        exibirMensagem(
+                            "Nenhuma planilha foi selecionada."
+                        )
+                        return@registerForActivityResult
+                    }
+
+                    if (accessToken.isNullOrBlank()) {
+                        exibirMensagem(
+                            "O Google não forneceu um token de acesso."
+                        )
+                        return@registerForActivityResult
+                    }
+
+
+                    lifecycleScope.launch {
+                        mostrarCarregamento("Identificando a planilha...")
+
+                        try {
+                            val titulo = googleSheetsRepository.obterTituloPlanilha(
+                                accessToken = accessToken,
+                                spreadsheetId = spreadsheetId
+                            )
+
+                            println("PLANILHA SELECIONADA: $titulo")
+                            println("ID DA PLANILHA: $spreadsheetId")
+
+                            atualizarMensagemCarregamento(
+                                "Validando estrutura da planilha..."
+                            )
+
+                            when (
+                                val validacao = googleSheetsRepository.validarEstruturaPlanilha(
+                                    accessToken = accessToken,
+                                    spreadsheetId = spreadsheetId
+                                )
+                            ) {
+                                ResultadoValidacaoPlanilha.Valida -> {
+                                    println("VALIDAÇÃO: PLANILHA COMPATÍVEL")
+
+                                    atualizarMensagemCarregamento(
+                                        "Buscando suas contas..."
+                                    )
+
+                                    val linhasContas = googleSheetsRepository.obterLinhasContas(
+                                        accessToken = accessToken,
+                                        spreadsheetId = spreadsheetId
+                                    )
+
+                                    atualizarMensagemCarregamento(
+                                        "Buscando suas movimentações..."
+                                    )
+
+                                    val linhasMovimentacoes =
+                                        googleSheetsRepository.obterLinhasMovimentacoes(
+                                            accessToken = accessToken,
+                                            spreadsheetId = spreadsheetId
+                                        )
+
+                                    atualizarMensagemCarregamento(
+                                        "Preparando os dados..."
+                                    )
+
+                                    val contas = ImportacaoPlanilhaMapper.mapearContas(
+                                        linhasContas
+                                    )
+
+                                    val movimentacoes =
+                                        ImportacaoPlanilhaMapper.mapearMovimentacoes(
+                                            linhasMovimentacoes
+                                        )
+
+                                    atualizarMensagemCarregamento(
+                                        "Importando dados para o dispositivo..."
+                                    )
+
+                                    val resultado = importacaoPlanilhaRepository.importar(
+                                        contas = contas,
+                                        movimentacoes = movimentacoes
+                                    )
+
+                                    atualizarMensagemCarregamento(
+                                        "Finalizando conexão..."
+                                    )
+
+                                    googleSheetsConfigRepository.salvarSpreadsheetId(
+                                        spreadsheetId
+                                    )
+
+                                    viewModel.salvarModoAcesso(
+                                        ModoAcesso.CONECTADO_GOOGLE
+                                    )
+
+                                    println(
+                                        "CONTAS IMPORTADAS: ${resultado.contasImportadas}"
+                                    )
+
+                                    println(
+                                        "MOVIMENTAÇÕES IMPORTADAS: ${resultado.movimentacoesImportadas}"
+                                    )
+
+                                    println(
+                                        "REGISTROS IGNORADOS: ${resultado.registrosIgnorados}"
+                                    )
+
+                                    exibirMensagem(
+                                        "Importação concluída! " +
+                                                "${resultado.contasImportadas} contas e " +
+                                                "${resultado.movimentacoesImportadas} movimentações importadas."
+                                    )
+
+                                    if (modoConexao) {
+                                        setResult(RESULT_OK)
+                                        finish()
+                                        return@launch
+                                    }
+
+                                }
+
+                                is ResultadoValidacaoPlanilha.Invalida -> {
+                                    println("VALIDAÇÃO: ${validacao.motivo}")
+                                    exibirMensagem(validacao.motivo)
+                                }
+                            }
+                        } catch (erro: Exception) {
+                            erro.printStackTrace()
+
+                            exibirMensagem(
+                                "Não foi possível validar ou importar a planilha selecionada."
+                            )
+                        } finally {
+                            ocultarCarregamento()
+                        }
+                    }
+
+                } catch (erro: Exception) {
+                    erro.printStackTrace()
+
+                    exibirMensagem(
+                        "Falha ao processar a seleção do Google Picker."
+                    )
+                }
+            } else {
+                exibirMensagem("Seleção de planilhas cancelada.")
             }
         }
 
@@ -92,17 +281,44 @@ class AcessoActivity : AppCompatActivity() {
             visibility = if (modoConexao) View.GONE else View.VISIBLE
 
             setOnClickListener {
-                viewModel.salvarModoAcesso(ModoAcesso.VISITANTE)
+                lifecycleScope.launch {
+                    viewModel.salvarModoAcesso(ModoAcesso.VISITANTE)
+                }
             }
         }
 
         findViewById<Button>(R.id.btnConectarGoogle)
             .setOnClickListener {
+                Log.e("DEBUG_ACESSO", "BOTÃO CONECTAR GOOGLE CLICADO")
                 iniciarAutorizacaoGoogle()
+            }
+
+        findViewById<Button>(R.id.btnTestarPicker)
+            .setOnClickListener {
+                iniciarSelecaoPlanilha()
             }
     }
 
+
+    private fun mostrarCarregamento(mensagem: String) {
+        findViewById<TextView>(R.id.tvMensagemImportacao).text = mensagem
+
+        findViewById<View>(R.id.layoutImportacao).visibility =
+            View.VISIBLE
+    }
+
+    private fun atualizarMensagemCarregamento(mensagem: String) {
+        findViewById<TextView>(R.id.tvMensagemImportacao).text = mensagem
+    }
+
+    private fun ocultarCarregamento() {
+        findViewById<View>(R.id.layoutImportacao).visibility =
+            View.GONE
+    }
+
+
     private fun iniciarAutorizacaoGoogle() {
+        Log.e("DEBUG_ACESSO", "INICIANDO AUTORIZAÇÃO CONVENCIONAL")
         lifecycleScope.launch {
             try {
                 when (
@@ -120,6 +336,39 @@ class AcessoActivity : AppCompatActivity() {
             } catch (erro: Exception) {
                 exibirMensagem(
                     "Não foi possível obter autorização Google."
+                )
+            }
+        }
+    }
+
+    private fun iniciarSelecaoPlanilha() {
+        lifecycleScope.launch {
+            try {
+                when (
+                    val resultado =
+                        googleAuthorizationRepository.solicitarSelecaoPlanilha()
+                ) {
+                    is ResultadoSelecaoPlanilha.RequerInteracao -> {
+                        pickerAuthorizationLauncher.launch(
+                            IntentSenderRequest.Builder(
+                                resultado.pendingIntent.intentSender
+                            ).build()
+                        )
+                    }
+
+                    is ResultadoSelecaoPlanilha.SelecaoConcluida -> {
+                        println(
+                            "Picker IDs: ${resultado.spreadsheetIds}"
+                        )
+                    }
+
+                    ResultadoSelecaoPlanilha.Cancelada -> {
+                        exibirMensagem("Seleção cancelada.")
+                    }
+                }
+            } catch (erro: Exception) {
+                exibirMensagem(
+                    "Não foi possível iniciar o Google Picker."
                 )
             }
         }
@@ -166,6 +415,17 @@ class AcessoActivity : AppCompatActivity() {
     }
 
     private fun processarTokenGoogle(accessToken: String?) {
+
+        Log.e(
+            "ORIGEM_TOKEN",
+            "processarTokenGoogle foi chamado",
+            Throwable("Stack trace da chamada")
+        )
+
+        Throwable("DEBUG -> ORIGEM DA CHAMADA").printStackTrace()
+
+        println("DEBUG -> PROCESSAR TOKEN GOOGLE EXECUTADO")
+
         if (accessToken.isNullOrBlank()) {
             exibirMensagem("O Google não forneceu um token de acesso.")
             return
@@ -176,7 +436,6 @@ class AcessoActivity : AppCompatActivity() {
                 conectarGoogleUseCase(accessToken)
 
                 println("TESTE -> INICIANDO SEGUNDA CONEXÃO")
-
                 println("TESTE -> SEGUNDA CONEXÃO FINALIZADA")
 
                 exibirMensagem(
@@ -267,5 +526,4 @@ class AcessoActivity : AppCompatActivity() {
             }
         }
     }
-
 }

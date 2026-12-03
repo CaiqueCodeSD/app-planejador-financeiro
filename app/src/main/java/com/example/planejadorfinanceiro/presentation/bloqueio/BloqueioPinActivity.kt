@@ -53,27 +53,45 @@ class BloqueioPinActivity : AppCompatActivity() {
         }
     }
 
+    private fun mostrarCarregamentoPin() {
+        findViewById<View>(R.id.layoutCarregamentoPin).visibility = View.VISIBLE
+    }
+
+    private fun ocultarCarregamentoPin() {
+        findViewById<View>(R.id.layoutCarregamentoPin).visibility = View.GONE
+    }
+
     private fun observarEstado() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.estado.collect { estado ->
                     when (estado) {
                         EstadoBloqueioPin.Aguardando -> {
+                            ocultarCarregamentoPin()
                             btnDesbloquear.isEnabled = true
                         }
 
+                        EstadoBloqueioPin.Carregando -> {
+                            mostrarCarregamentoPin()
+                            btnDesbloquear.isEnabled = false
+                        }
+
                         EstadoBloqueioPin.Desbloqueado -> {
+                            ocultarCarregamentoPin()
                             gerenciadorBloqueioPin.desbloquear()
                             setResult(RESULT_OK)
                             finish()
                         }
 
                         EstadoBloqueioPin.PinIncorreto -> {
+                            ocultarCarregamentoPin()
                             etPin.text.clear()
                             exibirErro("PIN incorreto. Tente novamente.")
                         }
 
                         is EstadoBloqueioPin.TemporariamenteBloqueado -> {
+                            ocultarCarregamentoPin()
+
                             val segundos = (
                                     estado.tempoRestanteMillis + 999
                                     ) / 1000
@@ -84,6 +102,7 @@ class BloqueioPinActivity : AppCompatActivity() {
                         }
 
                         EstadoBloqueioPin.Erro -> {
+                            ocultarCarregamentoPin()
                             exibirErro(
                                 "Não foi possível validar o PIN. Tente novamente."
                             )

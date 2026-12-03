@@ -4,7 +4,7 @@ import com.example.planejadorfinanceiro.data.remote.GoogleSheetsHttpClient
 import com.example.planejadorfinanceiro.data.remote.GoogleSheetsSincronizacaoDataSource
 import com.example.planejadorfinanceiro.data.repository.ContaRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.ExclusaoPendenteRepositoryImpl
-import com.example.planejadorfinanceiro.data.repository.GoogleAuthorizationRepositoryImpl
+import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.GoogleSheetsConfigRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.GoogleSheetsRepositoryImpl
 import com.example.planejadorfinanceiro.data.repository.ModoAcessoRepositoryImpl
@@ -30,6 +30,8 @@ import com.example.planejadorfinanceiro.data.security.GerenciadorBloqueioPin
 import com.example.planejadorfinanceiro.data.security.PinMaterialProtector
 import com.example.planejadorfinanceiro.data.security.PinClock
 import com.example.planejadorfinanceiro.data.security.AndroidPinClock
+import com.example.planejadorfinanceiro.data.repository.ImportacaoPlanilhaRepositoryImpl
+import com.example.planejadorfinanceiro.domain.repository.ImportacaoPlanilhaRepository
 
 val repositoryModule = module {
 
@@ -111,6 +113,12 @@ val repositoryModule = module {
 
     single<PinClock> {
         AndroidPinClock(androidContext())
+    }
+
+    single<ImportacaoPlanilhaRepository> {
+        ImportacaoPlanilhaRepositoryImpl(
+            database = get()
+        )
     }
 
 }
