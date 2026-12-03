@@ -23,6 +23,8 @@ class BloqueioPinViewModel(
     fun validarPin(pin: String) {
         if (pin.length != 4 || !pin.all { it.isDigit() }) return
 
+        _estado.value = EstadoBloqueioPin.Carregando
+
         viewModelScope.launch {
             try {
                 _estado.value = when (
@@ -40,6 +42,11 @@ class BloqueioPinViewModel(
                         )
                 }
             } catch (erro: Exception) {
+                android.util.Log.e(
+                    "BloqueioPinViewModel",
+                    "Erro ao validar PIN",
+                    erro
+                )
                 _estado.value = EstadoBloqueioPin.Erro
             }
         }

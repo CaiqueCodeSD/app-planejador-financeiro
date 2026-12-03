@@ -2,6 +2,7 @@ package com.example.planejadorfinanceiro.presentation.acesso
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.Toast
@@ -13,10 +14,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.planejadorfinanceiro.MainActivity
 import com.example.planejadorfinanceiro.R
+import com.example.planejadorfinanceiro.data.mapper.ImportacaoPlanilhaMapper
 import com.example.planejadorfinanceiro.domain.model.ModoAcesso
 import com.example.planejadorfinanceiro.domain.model.ResultadoSelecaoPlanilha
+import com.example.planejadorfinanceiro.domain.model.ResultadoValidacaoPlanilha
 import com.example.planejadorfinanceiro.domain.repository.GoogleAuthorizationRepository
+import com.example.planejadorfinanceiro.domain.repository.GoogleSheetsConfigRepository
 import com.example.planejadorfinanceiro.domain.repository.GoogleSheetsRepository
+import com.example.planejadorfinanceiro.domain.repository.ImportacaoPlanilhaRepository
 import com.example.planejadorfinanceiro.domain.repository.PinRepository
 import com.example.planejadorfinanceiro.domain.repository.ResultadoAutorizacao
 import com.example.planejadorfinanceiro.domain.usecase.ConectarGoogleUseCase
@@ -28,11 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import com.example.planejadorfinanceiro.domain.model.ResultadoValidacaoPlanilha
-import com.example.planejadorfinanceiro.domain.repository.ImportacaoPlanilhaRepository
-import com.example.planejadorfinanceiro.domain.repository.GoogleSheetsConfigRepository
-import com.example.planejadorfinanceiro.data.mapper.ImportacaoPlanilhaMapper
-import android.util.Log
+import android.widget.TextView
 
 class AcessoActivity : AppCompatActivity() {
 
@@ -120,7 +121,10 @@ class AcessoActivity : AppCompatActivity() {
                         return@registerForActivityResult
                     }
 
+
                     lifecycleScope.launch {
+                        mostrarCarregamento("Identificando a planilha...")
+
                         try {
                             val titulo = googleSheetsRepository.obterTituloPlanilha(
                                 accessToken = accessToken,
@@ -129,6 +133,10 @@ class AcessoActivity : AppCompatActivity() {
 
                             println("PLANILHA SELECIONADA: $titulo")
                             println("ID DA PLANILHA: $spreadsheetId")
+
+                            atualizarMensagemCarregamento(
+                                "Validando estrutura da planilha..."
+                            )
 
                             when (
                                 val validacao = googleSheetsRepository.validarEstruturaPlanilha(
@@ -139,9 +147,17 @@ class AcessoActivity : AppCompatActivity() {
                                 ResultadoValidacaoPlanilha.Valida -> {
                                     println("VALIDAÇÃO: PLANILHA COMPATÍVEL")
 
+                                    atualizarMensagemCarregamento(
+                                        "Buscando suas contas..."
+                                    )
+
                                     val linhasContas = googleSheetsRepository.obterLinhasContas(
                                         accessToken = accessToken,
                                         spreadsheetId = spreadsheetId
+                                    )
+
+                                    atualizarMensagemCarregamento(
+                                        "Buscando suas movimentações..."
                                     )
 
                                     val linhasMovimentacoes =
@@ -149,6 +165,10 @@ class AcessoActivity : AppCompatActivity() {
                                             accessToken = accessToken,
                                             spreadsheetId = spreadsheetId
                                         )
+
+                                    atualizarMensagemCarregamento(
+                                        "Preparando os dados..."
+                                    )
 
                                     val contas = ImportacaoPlanilhaMapper.mapearContas(
                                         linhasContas
@@ -159,15 +179,26 @@ class AcessoActivity : AppCompatActivity() {
                                             linhasMovimentacoes
                                         )
 
+                                    atualizarMensagemCarregamento(
+                                        "Importando dados para o dispositivo..."
+                                    )
+
                                     val resultado = importacaoPlanilhaRepository.importar(
                                         contas = contas,
                                         movimentacoes = movimentacoes
                                     )
 
+                                    atualizarMensagemCarregamento(
+                                        "Finalizando conexão..."
+                                    )
+
                                     googleSheetsConfigRepository.salvarSpreadsheetId(
                                         spreadsheetId
                                     )
-                                    viewModel.salvarModoAcesso(ModoAcesso.CONECTADO_GOOGLE)
+
+                                    viewModel.salvarModoAcesso(
+                                        ModoAcesso.CONECTADO_GOOGLE
+                                    )
 
                                     println(
                                         "CONTAS IMPORTADAS: ${resultado.contasImportadas}"
@@ -195,7 +226,12 @@ class AcessoActivity : AppCompatActivity() {
                             }
                         } catch (erro: Exception) {
                             erro.printStackTrace()
-                            exibirMensagem("Não foi possível validar a planilha selecionada.")
+
+                            exibirMensagem(
+                                "Não foi possível validar ou importar a planilha selecionada."
+                            )
+                        } finally {
+                            ocultarCarregamento()
                         }
                     }
 
@@ -253,6 +289,24 @@ class AcessoActivity : AppCompatActivity() {
                 iniciarSelecaoPlanilha()
             }
     }
+
+
+    private fun mostrarCarregamento(mensagem: String) {
+        findViewById<TextView>(R.id.tvMensagemImportacao).text = mensagem
+
+        findViewById<View>(R.id.layoutImportacao).visibility =
+            View.VISIBLE
+    }
+
+    private fun atualizarMensagemCarregamento(mensagem: String) {
+        findViewById<TextView>(R.id.tvMensagemImportacao).text = mensagem
+    }
+
+    private fun ocultarCarregamento() {
+        findViewById<View>(R.id.layoutImportacao).visibility =
+            View.GONE
+    }
+
 
     private fun iniciarAutorizacaoGoogle() {
         Log.e("DEBUG_ACESSO", "INICIANDO AUTORIZAÇÃO CONVENCIONAL")

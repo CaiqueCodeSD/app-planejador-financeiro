@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 
 sealed interface EstadoCadastroPin {
     data object Inicial : EstadoCadastroPin
+    data object Carregando : EstadoCadastroPin
     data object Cadastrado : EstadoCadastroPin
     data object PinInvalido : EstadoCadastroPin
     data object PinsDiferentes : EstadoCadastroPin
@@ -44,10 +45,17 @@ class CadastroPinViewModel(
         }
 
         viewModelScope.launch {
+            _estado.value = EstadoCadastroPin.Carregando
+
             try {
                 pinRepository.cadastrarPin(pin)
                 _estado.value = EstadoCadastroPin.Cadastrado
             } catch (erro: Exception) {
+                android.util.Log.e(
+                    "CadastroPinViewModel",
+                    "Erro ao cadastrar PIN",
+                    erro
+                )
                 _estado.value = EstadoCadastroPin.Erro
             }
         }

@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class PinRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
@@ -159,6 +161,15 @@ class PinRepositoryImpl(
         }
     }
 
+    private suspend fun derivarPinEmSegundoPlano(
+        pin: String,
+        salt: ByteArray
+    ): ByteArray {
+        return withContext(Dispatchers.Default) {
+            criptografia.derivarPin(pin, salt)
+        }
+    }
+
     private suspend fun validarInternamente(
         pin: String
     ): ResultadoValidacaoPin {
@@ -193,10 +204,7 @@ class PinRepositoryImpl(
                 conteudoArmazenado
             )
 
-            val hashInformado = criptografia.derivarPin(
-                pin,
-                salt
-            )
+            val hashInformado = derivarPinEmSegundoPlano(pin, salt)
 
             criptografia.comparar(
                 hashArmazenado,
