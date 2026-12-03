@@ -59,8 +59,8 @@ As funcionalidades são organizadas conforme o desenvolvimento do projeto.
 - [x] Edição e exclusão de registros.
 - [x] Navegação entre períodos mensais.
 - [x] Fundação de persistência e sincronização local.
-- [ ] Integração com Google Sheets API.
-- [ ] Sincronização entre aplicativo e planilha.
+- [x] Integração com Google Sheets API.
+- [x] Sincronização entre aplicativo e planilha.
 - [ ] Aprimoramentos dos relatórios financeiros.
 
 ## 🛠️ Tecnologias
