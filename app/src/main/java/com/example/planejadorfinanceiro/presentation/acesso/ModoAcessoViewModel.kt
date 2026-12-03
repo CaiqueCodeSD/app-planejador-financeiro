@@ -21,9 +21,7 @@ class ModoAcessoViewModel(
                 initialValue = ModoAcesso.NAO_CONFIGURADO
             )
 
-    fun salvarModoAcesso(modo: ModoAcesso) {
-        viewModelScope.launch {
-            repository.salvarModoAcesso(modo)
-        }
+    suspend fun salvarModoAcesso(modo: ModoAcesso) {
+        repository.salvarModoAcesso(modo)
     }
 }

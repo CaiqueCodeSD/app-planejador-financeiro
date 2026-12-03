@@ -217,6 +217,13 @@ class AcessoActivity : AppCompatActivity() {
                                                 "${resultado.contasImportadas} contas e " +
                                                 "${resultado.movimentacoesImportadas} movimentações importadas."
                                     )
+
+                                    if (modoConexao) {
+                                        setResult(RESULT_OK)
+                                        finish()
+                                        return@launch
+                                    }
+
                                 }
 
                                 is ResultadoValidacaoPlanilha.Invalida -> {
@@ -274,7 +281,9 @@ class AcessoActivity : AppCompatActivity() {
             visibility = if (modoConexao) View.GONE else View.VISIBLE
 
             setOnClickListener {
-                viewModel.salvarModoAcesso(ModoAcesso.VISITANTE)
+                lifecycleScope.launch {
+                    viewModel.salvarModoAcesso(ModoAcesso.VISITANTE)
+                }
             }
         }
 

@@ -78,8 +78,10 @@ class PinRepositoryImpl(
             }
 
             val salt = criptografia.gerarSalt()
-            val hash = criptografia.derivarPin(pin, salt)
-            val material = protegerMaterial(salt, hash)
+            val hash = derivarPinEmSegundoPlano(pin, salt)
+            val material = withContext(Dispatchers.IO) {
+                protegerMaterial(salt, hash)
+            }
 
             dataStore.edit { preferences ->
                 preferences[PIN_MATERIAL_IV] = codificar(material.iv)
