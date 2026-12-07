@@ -10,4 +10,7 @@ interface PinMaterialProtector {
     fun proteger(dados: ByteArray): MaterialPinProtegido
 
     fun desproteger(material: MaterialPinProtegido): ByteArray
+
+    fun removerChave()
+
 }
