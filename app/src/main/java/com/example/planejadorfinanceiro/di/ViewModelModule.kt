@@ -9,6 +9,7 @@ import com.example.planejadorfinanceiro.presentation.seguranca.CadastroPinViewMo
 import com.example.planejadorfinanceiro.presentation.sincronizacao.SincronizacaoViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import com.example.planejadorfinanceiro.presentation.configuracoes.ConfiguracoesViewModel
 
 val viewModelModule = module {
     viewModel {
@@ -44,6 +45,10 @@ val viewModelModule = module {
         CadastroPinViewModel(
             pinRepository = get()
         )
+    }
+
+    viewModel {
+        ConfiguracoesViewModel(get())
     }
 
 }
