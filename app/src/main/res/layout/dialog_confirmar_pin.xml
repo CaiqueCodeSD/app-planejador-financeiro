@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Confirme sua identidade"
+        android:textColor="@color/pf_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Digite seu PIN atual para desativar a proteção."
+        android:textColor="@color/pf_text_secondary"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/etPinConfirmacao"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/pf_bg_glass_card"
+        android:gravity="center"
+        android:hint="••••"
+        android:inputType="numberPassword"
+        android:maxLength="4"
+        android:singleLine="true"
+        android:textColor="@color/pf_text_primary"
+        android:textColorHint="@color/pf_text_secondary"
+        android:textSize="24sp"
+        android:importantForAutofill="no"
+        android:contentDescription="PIN atual de quatro dígitos" />
+
+    <TextView
+        android:id="@+id/txtErroConfirmacaoPin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:textColor="#FF7777"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+</LinearLayout>

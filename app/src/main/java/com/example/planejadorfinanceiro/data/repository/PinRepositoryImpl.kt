@@ -158,7 +158,7 @@ class PinRepositoryImpl(
                 preferences.remove(PIN_BLOQUEIO_ATE_ELAPSED)
                 preferences.remove(PIN_BOOT_COUNT_BLOQUEIO)
             }
-
+            materialProtector.removerChave()
             ResultadoValidacaoPin.Valido
         }
     }
