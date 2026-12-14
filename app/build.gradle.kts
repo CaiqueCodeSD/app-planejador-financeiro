@@ -53,6 +53,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.work.runtime)
     implementation(libs.lifecycle.process)
     implementation(libs.okhttp)
     implementation(libs.androidx.datastore.preferences)
