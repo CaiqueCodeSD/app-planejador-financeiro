@@ -49,4 +49,31 @@
         android:textSize="13sp"
         android:visibility="gone" />
 
+
+    <LinearLayout
+        android:id="@+id/layoutCarregamentoConfirmacao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/pf_lime" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Validando seu PIN..."
+            android:textColor="@color/pf_text_secondary"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+
 </LinearLayout>
