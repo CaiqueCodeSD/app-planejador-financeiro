@@ -1,4 +1,3 @@
-
 package com.example.planejadorfinanceiro.presentation.movimentacao
 
 import androidx.lifecycle.ViewModel
@@ -13,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
+import com.example.planejadorfinanceiro.domain.repository.SolicitadorSincronizacao
 
 data class MovimentacaoUiState(
     val salvando: Boolean = false,
@@ -23,7 +23,8 @@ data class MovimentacaoUiState(
 )
 
 class MovimentacaoViewModel(
-    private val repository: MovimentacaoRepository
+    private val repository: MovimentacaoRepository,
+    private val solicitadorSincronizacao: SolicitadorSincronizacao
 ) : ViewModel() {
 
     val movimentacoes = repository.observarMovimentacoes()
@@ -105,6 +106,8 @@ class MovimentacaoViewModel(
 
                 repository.salvar(movimentacao)
 
+                solicitadorSincronizacao.solicitarSincronizacao()
+
                 _uiState.value = MovimentacaoUiState(
                     mensagemSucesso = if (movimentacaoId == null) {
                         "Movimentação cadastrada com sucesso."
@@ -131,6 +134,8 @@ class MovimentacaoViewModel(
 
             try {
                 repository.excluir(id)
+
+                solicitadorSincronizacao.solicitarSincronizacao()
 
                 _uiState.value = MovimentacaoUiState(
                     mensagemSucesso = "Movimentação excluída com sucesso.",

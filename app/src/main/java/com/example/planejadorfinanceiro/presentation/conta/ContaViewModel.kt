@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.planejadorfinanceiro.domain.model.Conta
 import com.example.planejadorfinanceiro.domain.repository.ContaRepository
+import com.example.planejadorfinanceiro.domain.repository.SolicitadorSincronizacao
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +24,8 @@ data class ExclusaoContaUiState(
 )
 
 class ContaViewModel(
-    private val repository: ContaRepository
+    private val repository: ContaRepository,
+    private val solicitadorSincronizacao: SolicitadorSincronizacao
 ) : ViewModel() {
 
     val contas = repository.observarContas()
@@ -87,6 +89,9 @@ class ContaViewModel(
                 }
 
                 repository.salvar(conta)
+
+                solicitadorSincronizacao.solicitarSincronizacao()
+
                 _uiState.value = CadastroContaUiState(cadastroConcluido = true)
 
             } catch (_: Exception) {
@@ -105,6 +110,9 @@ class ContaViewModel(
         viewModelScope.launch {
             try {
                 repository.marcarComoPaga(id)
+
+                solicitadorSincronizacao.solicitarSincronizacao()
+
             } catch (_: Exception) {
                 // O tratamento visual será aprimorado em etapa própria.
             }
@@ -117,6 +125,8 @@ class ContaViewModel(
 
             try {
                 repository.excluir(id)
+
+                solicitadorSincronizacao.solicitarSincronizacao()
 
                 _exclusaoUiState.value = ExclusaoContaUiState(
                     mensagemSucesso = "Conta excluída com sucesso!"
