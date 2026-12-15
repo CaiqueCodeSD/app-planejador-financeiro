@@ -38,8 +38,9 @@ class GoogleSheetsHttpClient(
             val resposta = response.body?.string().orEmpty()
 
             if (!response.isSuccessful) {
-                throw IOException(
-                    "Erro na API Google: HTTP ${response.code}"
+                throw GoogleSheetsHttpException(
+                    codigoHttp = response.code,
+                    resposta = resposta
                 )
             }
 

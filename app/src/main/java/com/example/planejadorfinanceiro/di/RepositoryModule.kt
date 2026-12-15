@@ -32,6 +32,11 @@ import com.example.planejadorfinanceiro.data.security.PinClock
 import com.example.planejadorfinanceiro.data.security.AndroidPinClock
 import com.example.planejadorfinanceiro.data.repository.ImportacaoPlanilhaRepositoryImpl
 import com.example.planejadorfinanceiro.domain.repository.ImportacaoPlanilhaRepository
+import com.example.planejadorfinanceiro.data.sync.SincronizacaoWorker
+import com.example.planejadorfinanceiro.data.sync.WorkManagerSolicitadorSincronizacao
+import com.example.planejadorfinanceiro.domain.repository.SolicitadorSincronizacao
+import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.dsl.worker
 
 val repositoryModule = module {
 
@@ -118,6 +123,18 @@ val repositoryModule = module {
     single<ImportacaoPlanilhaRepository> {
         ImportacaoPlanilhaRepositoryImpl(
             database = get()
+        )
+    }
+
+    single<SolicitadorSincronizacao> {
+        WorkManagerSolicitadorSincronizacao(androidContext())
+    }
+
+    worker { params ->
+        SincronizacaoWorker(
+            appContext = androidContext(),
+            workerParams = params.get(),
+            sincronizacaoRepository = get()
         )
     }
 
