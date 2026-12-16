@@ -10,6 +10,7 @@ import org.koin.core.context.startKoin
 import com.example.planejadorfinanceiro.di.dataStoreModule
 import com.example.planejadorfinanceiro.di.useCaseModule
 import com.example.planejadorfinanceiro.data.security.GerenciadorBloqueioPin
+import org.koin.androidx.workmanager.koin.workManagerFactory
 
 class FinanceiroApplication : Application() {
 
@@ -19,6 +20,9 @@ class FinanceiroApplication : Application() {
         val koinApp = startKoin {
             androidLogger()
             androidContext(this@FinanceiroApplication)
+
+            workManagerFactory()
+
             modules(
                 databaseModule,
                 dataStoreModule,

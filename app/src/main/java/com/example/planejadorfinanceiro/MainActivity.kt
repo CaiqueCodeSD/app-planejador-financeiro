@@ -149,6 +149,12 @@ class MainActivity : ActivityProtegida() {
 
         mostrarTela(R.id.dashboardScreen)
         atualizarNavegacao(isHome = true)
+
+        findViewById<View>(R.id.btnConfiguracoes).setOnClickListener {
+            startActivity(
+                Intent(this, ConfiguracoesActivity::class.java)
+            )
+        }
     }
 
     private fun mostrarTela(telaId: Int) {

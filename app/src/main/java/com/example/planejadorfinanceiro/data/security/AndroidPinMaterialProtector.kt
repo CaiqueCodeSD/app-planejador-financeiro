@@ -66,6 +66,13 @@ class AndroidPinMaterialProtector : PinMaterialProtector {
         }
     }
 
+    override fun removerChave() {
+        synchronized(lock) {
+            val keyStore = obterKeyStore()
+            keyStore.deleteEntry(ALIAS_CHAVE)
+        }
+    }
+
     private fun obterOuCriarChave(): SecretKey {
         val keyStore = obterKeyStore()
 
