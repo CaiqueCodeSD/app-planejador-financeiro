@@ -26,7 +26,7 @@
             android:layout_height="44dp"
             android:gravity="center"
             android:text="‹"
-            android:textColor="@color/white"
+            android:textColor="@color/pf_text_value"
             android:textSize="36sp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Histórico"
-                android:textColor="@color/white"
+                android:textColor="@color/pf_text_value"
                 android:textSize="25sp"
                 android:textStyle="bold" />
 

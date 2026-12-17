@@ -95,7 +95,7 @@
                     android:layout_marginTop="20dp"
                     android:text="Conectar conta Google"
                     android:textAllCaps="false"
-                    android:textColor="@color/pf_text_primary"
+                    android:textColor="@color/white"
                     android:textStyle="bold"
                     app:backgroundTint="#3C55CB" />
 
@@ -131,9 +131,9 @@
                         android:layout_marginTop="20dp"
                         android:text="Selecionar planilha"
                         android:textAllCaps="false"
-                        android:textColor="@color/pf_background"
+                        android:textColor="@color/pf_green_dark_button"
                         android:textStyle="bold"
-                        app:backgroundTint="@color/pf_lime" />
+                        app:backgroundTint="@color/pf_green_button" />
 
                 </LinearLayout>
 
@@ -171,9 +171,9 @@
                     android:layout_marginTop="20dp"
                     android:text="Começar sem conectar"
                     android:textAllCaps="false"
-                    android:textColor="@color/pf_background"
+                    android:textColor="@color/pf_green_dark_button"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/pf_lime" />
+                    app:backgroundTint="@color/pf_green_button" />
 
             </LinearLayout>
 

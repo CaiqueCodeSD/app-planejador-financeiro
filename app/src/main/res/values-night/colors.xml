@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+    <color name="pf_background">#101411</color>
+    <color name="pf_surface">#1A211C</color>
+    <color name="pf_glass">#CC222D25</color>
+    <color name="pf_border">#354238</color>
+    <color name="pf_green">#3F4940</color>
+    <color name="pf_green_button">#B7F36B</color>
+    <color name="pf_lime">#B7F36B</color>
+    <color name="pf_text_primary">#F1F5EE</color>
+    <color name="pf_text_secondary">#A8B2A8</color>
+    <color name="pf_expense">#E6A08A</color>
+    <color name="pf_divider">#2A342C</color>
+    <color name="pf_blue_light">#2E99F5</color>
+    <color name="pf_text_value">#FFFFFF</color>
+
+</resources>

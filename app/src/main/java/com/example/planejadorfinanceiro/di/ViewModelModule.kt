@@ -13,11 +13,14 @@ import com.example.planejadorfinanceiro.presentation.configuracoes.Configuracoes
 
 val viewModelModule = module {
     viewModel {
-        ContaViewModel(get())
+        ContaViewModel(get(),
+            get())
     }
 
     viewModel {
-        MovimentacaoViewModel(get())
+        MovimentacaoViewModel(
+            get(),
+            get())
     }
 
     viewModel {
@@ -48,7 +51,7 @@ val viewModelModule = module {
     }
 
     viewModel {
-        ConfiguracoesViewModel(get())
+        ConfiguracoesViewModel(get(), get())
     }
 
 }
