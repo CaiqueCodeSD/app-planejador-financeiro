@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-
+<resources>
     <style name="Base.Theme.PlanejadorFinanceiro"
         parent="Theme.Material3.DayNight.NoActionBar">
 
@@ -10,20 +8,25 @@
         <item name="colorSecondary">@color/pf_lime</item>
         <item name="colorOnSecondary">@color/pf_background</item>
 
+        <item name="colorSurface">@color/pf_surface</item>
+        <item name="colorOnSurface">@color/pf_text_primary</item>
+
+        <item name="colorSurfaceVariant">@color/pf_glass</item>
+        <item name="colorOnSurfaceVariant">@color/pf_text_secondary</item>
+
+        <item name="colorOutline">@color/pf_border</item>
+        <item name="colorError">@color/pf_expense</item>
+
         <item name="colorControlActivated">@color/pf_lime</item>
 
         <item name="android:datePickerDialogTheme">@style/PfDatePickerDialog</item>
-
     </style>
 
     <style name="PfDatePickerDialog"
         parent="@android:style/Theme.Material.Light.Dialog.Alert">
-
         <item name="android:colorAccent">@color/pf_lime</item>
-
     </style>
 
     <style name="Theme.PlanejadorFinanceiro"
         parent="Base.Theme.PlanejadorFinanceiro" />
-
 </resources>

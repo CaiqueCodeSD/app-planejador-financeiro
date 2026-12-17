@@ -171,11 +171,19 @@ class MainActivity : ActivityProtegida() {
             if (telaId == R.id.registerMovementScreen) View.VISIBLE else View.GONE
     }
 
+
     private fun atualizarNavegacao(isHome: Boolean) {
         val navHome = findViewById<View>(R.id.navHome)
         val navBills = findViewById<View>(R.id.navBills)
+
         val navHomeLabel = findViewById<TextView>(R.id.navHomeLabel)
         val navBillsLabel = findViewById<TextView>(R.id.navBillsLabel)
+
+        val navHomeIcon = findViewById<TextView>(R.id.navHomeIcon)
+        val navBillsIcon = findViewById<TextView>(R.id.navBillsIcon)
+
+        val corSelecionada = getColor(R.color.pf_background)
+        val corNaoSelecionada = getColor(R.color.pf_text_secondary)
 
         navHome.setBackgroundResource(
             if (isHome) R.drawable.pf_bg_nav_selected
@@ -188,19 +196,22 @@ class MainActivity : ActivityProtegida() {
         )
 
         navHomeLabel.setTextColor(
-            getColor(
-                if (isHome) R.color.pf_background
-                else R.color.pf_text_secondary
-            )
+            if (isHome) corSelecionada else corNaoSelecionada
         )
 
         navBillsLabel.setTextColor(
-            getColor(
-                if (isHome) R.color.pf_text_secondary
-                else R.color.pf_background
-            )
+            if (isHome) corNaoSelecionada else corSelecionada
+        )
+
+        navHomeIcon.setTextColor(
+            if (isHome) corSelecionada else corNaoSelecionada
+        )
+
+        navBillsIcon.setTextColor(
+            if (isHome) corNaoSelecionada else corSelecionada
         )
     }
+
 
     private fun configurarBotaoSincronizar() {
         findViewById<Button>(R.id.btnSincronizar).setOnClickListener {

@@ -161,12 +161,13 @@
                         android:layout_marginTop="12dp"
                         android:text="Conectar com Google"
                         android:textAllCaps="false"
-                        android:textColor="@color/pf_background"
+                        android:textColor="@color/white"
                         android:textStyle="bold"
-                        app:backgroundTint="@color/pf_lime" />
+                        app:backgroundTint="#3C55CB" />
 
                 </LinearLayout>
 
+                <!-- RECEITAS E DESPESAS -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -179,26 +180,26 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:letterSpacing="0.08"
                         android:text="SALDO DO MÊS"
                         android:textColor="@color/pf_lime"
                         android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.08" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvSaldo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="R$ 0,00"
-                        android:textColor="@color/pf_text_primary"
-                        android:textSize="32sp"
-                        android:textStyle="bold"
-                        android:maxLines="1"
-                        android:autoSizeTextType="uniform"
-                        android:autoSizeMinTextSize="22sp"
                         android:autoSizeMaxTextSize="32sp"
-                        android:autoSizeStepGranularity="2sp" />
+                        android:autoSizeMinTextSize="22sp"
+                        android:autoSizeStepGranularity="2sp"
+                        android:autoSizeTextType="uniform"
+                        android:maxLines="1"
+                        android:text="R$ 0,00"
+                        android:textColor="@color/pf_text_value"
+                        android:textSize="32sp"
+                        android:textStyle="bold" />
 
                     <View
                         android:layout_width="match_parent"
@@ -215,7 +216,6 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- RECEITAS E DESPESAS -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -313,9 +313,9 @@
                     android:layout_marginTop="20dp"
                     android:text="+ Nova movimentação"
                     android:textAllCaps="false"
-                    android:textColor="@color/pf_background"
+                    android:textColor="@color/pf_green_dark_button"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/pf_lime" />
+                    app:backgroundTint="@color/pf_green_button" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -433,8 +433,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    app:backgroundTint="@color/pf_lime"
-                    android:textColor="@color/pf_background"
+                    app:backgroundTint="@color/pf_green_button"
+                    android:textColor="@color/pf_green_dark_button"
                     android:text="+ Nova conta"
                     android:textAllCaps="false" />
 
@@ -462,7 +462,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="R$ 0,00"
-                        android:textColor="@color/pf_text_primary"
+                        android:textColor="@color/pf_text_value"
                         android:textSize="30sp"
                         android:textStyle="bold"
                         android:maxLines="1"
@@ -746,8 +746,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="24dp"
-                        app:backgroundTint="@color/pf_lime"
-                        android:textColor="@color/pf_background"
+                        app:backgroundTint="@color/pf_green_button"
+                        android:textColor="@color/pf_green_dark_button"
                         android:text="Salvar conta"
                         android:textAllCaps="false" />
 
@@ -756,8 +756,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        app:backgroundTint="@color/pf_lime"
-                        android:textColor="@color/pf_background"
+                        app:backgroundTint="#F36B6B"
+                        android:textColor="@color/pf_text_value"
                         android:text="Cancelar"
                         android:textAllCaps="false" />
                 </LinearLayout>
@@ -958,8 +958,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="24dp"
-                        app:backgroundTint="@color/pf_lime"
-                        android:textColor="@color/pf_background"
+                        app:backgroundTint="@color/pf_green_button"
+                        android:textColor="@color/pf_green_dark_button"
                         android:text="Salvar movimentação"
                         android:textAllCaps="false" />
 
@@ -968,8 +968,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        app:backgroundTint="@color/pf_lime"
-                        android:textColor="@color/pf_background"
+                        app:backgroundTint="#F36B6B"
+                        android:textColor="@color/pf_text_value"
                         android:text="Cancelar"
                         android:textAllCaps="false" />
                 </LinearLayout>
@@ -981,6 +981,7 @@
         </ScrollView>
 
     </FrameLayout>
+
 
     <!-- NAVEGAÇÃO INFERIOR -->
     <LinearLayout
@@ -998,6 +999,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- INÍCIO -->
         <LinearLayout
             android:id="@+id/navHome"
             android:layout_width="0dp"
@@ -1010,6 +1012,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/navHomeIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="⌂"
@@ -1026,6 +1029,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- CONTAS -->
         <LinearLayout
             android:id="@+id/navBills"
             android:layout_width="0dp"
@@ -1038,6 +1042,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/navBillsIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="▤"
@@ -1052,6 +1057,8 @@
                 android:textColor="@color/pf_text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
+
     </LinearLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -37,6 +37,8 @@ import com.example.planejadorfinanceiro.data.sync.WorkManagerSolicitadorSincroni
 import com.example.planejadorfinanceiro.domain.repository.SolicitadorSincronizacao
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.dsl.worker
+import com.example.planejadorfinanceiro.data.repository.PreferenciasRepositoryImpl
+import com.example.planejadorfinanceiro.domain.repository.PreferenciasRepository
 
 val repositoryModule = module {
 
@@ -136,6 +138,10 @@ val repositoryModule = module {
             workerParams = params.get(),
             sincronizacaoRepository = get()
         )
+    }
+
+    single<PreferenciasRepository> {
+        PreferenciasRepositoryImpl(get())
     }
 
 }

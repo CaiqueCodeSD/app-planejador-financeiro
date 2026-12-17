@@ -174,9 +174,9 @@
                     android:layout_marginTop="24dp"
                     android:text="Ativar proteção"
                     android:textAllCaps="false"
-                    android:textColor="@color/pf_background"
+                    android:textColor="@color/pf_green_dark_button"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/pf_lime" />
+                    app:backgroundTint="@color/pf_green_button" />
 
                 <Button
                     android:id="@+id/btnContinuarSemPin"
@@ -253,7 +253,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:indeterminate="true"
-                android:indeterminateTint="@color/pf_lime" />
+                android:indeterminateTint="@color/pf_green_button" />
 
             <TextView
                 android:layout_width="wrap_content"

@@ -21,15 +21,20 @@
     <color name="item_title_color">#283A2D</color>
     <color name="item_subtitle_color">#858D85</color>
     <color name="recent_text_color">#718073</color>
-    <color name="pf_background">#101411</color>
-    <color name="pf_surface">#1A211C</color>
-    <color name="pf_glass">#CC222D25</color>
-    <color name="pf_border">#354238</color>
-    <color name="pf_green">#3F4940</color>
-    <color name="pf_lime">#B7F36B</color>
-    <color name="pf_text_primary">#F1F5EE</color>
-    <color name="pf_text_secondary">#A8B2A8</color>
-    <color name="pf_expense">#E6A08A</color>
-    <color name="pf_divider">#2A342C</color>
-    <color name="pf_blue_light">#5FB1FD</color>
+    <color name="pf_glass">#F0F4ED</color>
+    <color name="pf_border">#E6E9E2</color>
+    <color name="pf_text_secondary">#7C867D</color>
+    <color name="pf_expense">#B66A52</color>
+    <color name="pf_divider">#E6E9E2</color>
+    <color name="pf_blue_light">#2E99F5</color>
+
+    <color name="pf_lime">#214C35</color>
+    <color name="pf_green">#ECF3E6</color>
+    <color name="pf_green_button">#B7F36B</color>
+    <color name="pf_background">#F7F8F4</color>
+    <color name="pf_surface">#FFFFFF</color>
+    <color name="pf_text_primary">#243D2B</color>
+    <color name="pf_green_dark_button">#112E1E</color>
+    <color name="pf_text_value">#000000</color>
+
 </resources>

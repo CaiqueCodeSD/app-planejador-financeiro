@@ -19,6 +19,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import com.example.planejadorfinanceiro.domain.repository.ResultadoValidacaoPin
+import android.widget.RadioGroup
+import com.example.planejadorfinanceiro.domain.model.Aparencia
 
 class ConfiguracoesActivity : AppCompatActivity() {
 
@@ -42,6 +44,8 @@ class ConfiguracoesActivity : AppCompatActivity() {
 
         observarEstadoPin()
         configurarDesativacaoPin()
+        observarAparencia()
+        configurarSeletorAparencia()
 
     }
 
@@ -170,5 +174,49 @@ class ConfiguracoesActivity : AppCompatActivity() {
             exibirDialogoDesativacaoPin()
         }
     }
+
+
+    private var atualizandoAparencia = false
+
+    private fun observarAparencia() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.aparencia.collect { aparencia ->
+
+                    val radioGroup = findViewById<RadioGroup>(R.id.rgAparencia)
+
+                    atualizandoAparencia = true
+
+                    val idSelecionado = when (aparencia) {
+                        Aparencia.CLARO -> R.id.rbAparenciaClaro
+                        Aparencia.ESCURO -> R.id.rbAparenciaEscuro
+                        Aparencia.SISTEMA -> R.id.rbAparenciaSistema
+                    }
+
+                    radioGroup.check(idSelecionado)
+
+                    atualizandoAparencia = false
+                }
+            }
+        }
+    }
+
+    private fun configurarSeletorAparencia() {
+        findViewById<RadioGroup>(R.id.rgAparencia)
+            .setOnCheckedChangeListener { _, checkedId ->
+
+                if (atualizandoAparencia) return@setOnCheckedChangeListener
+
+                val aparencia = when (checkedId) {
+                    R.id.rbAparenciaClaro -> Aparencia.CLARO
+                    R.id.rbAparenciaEscuro -> Aparencia.ESCURO
+                    R.id.rbAparenciaSistema -> Aparencia.SISTEMA
+                    else -> return@setOnCheckedChangeListener
+                }
+
+                viewModel.alterarAparencia(aparencia)
+            }
+    }
+
 
 }

@@ -51,7 +51,7 @@ val viewModelModule = module {
     }
 
     viewModel {
-        ConfiguracoesViewModel(get())
+        ConfiguracoesViewModel(get(), get())
     }
 
 }

@@ -27,7 +27,7 @@
             android:id="@+id/tvDescricaoMovimentacao"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/pf_text_primary"
+            android:textColor="@color/pf_text_value"
             android:textSize="14sp"
             android:textStyle="bold"
             android:maxLines="1"
